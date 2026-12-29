@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
-import { Anton, Be_Vietnam_Pro } from "next/font/google";
+import { Be_Vietnam_Pro, Plus_Jakarta_Sans, Red_Hat_Mono } from "next/font/google";
 import "./globals.css";
 
-const anton = Anton({
-  weight: "400",
+const plusJakartaSans = Plus_Jakarta_Sans({
+  weight: ["600", "700", "800"],
   subsets: ["latin", "vietnamese"],
-  variable: "--font-anton",
+  variable: "--font-jakarta",
   display: "swap",
 });
 
@@ -16,8 +16,15 @@ const beVietnamPro = Be_Vietnam_Pro({
   display: "swap",
 });
 
+const redHatMono = Red_Hat_Mono({
+  weight: ["400", "500", "600"],
+  subsets: ["latin"],
+  variable: "--font-red-hat-mono",
+  display: "swap",
+});
+
 export const metadata: Metadata = {
-  title: "DautrailVN — Mô hình Route 3D & Kỷ vật Chạy Trail",
+  title: "Dấu Trail — Trail Keepsake Studio • Việt Nam",
   description:
     "Chế tác mô hình địa hình route 3D từ file GPX, tượng vận động viên và khung huy chương chạy trail.",
 };
@@ -30,9 +37,9 @@ export default function RootLayout({
   return (
     <html
       lang="vi"
-      className={`${anton.variable} ${beVietnamPro.variable} scroll-smooth`}
+      className={`${plusJakartaSans.variable} ${beVietnamPro.variable} ${redHatMono.variable} scroll-smooth`}
     >
-      <body className="min-h-screen bg-[#0A0D0B] font-sans text-[#EDEFE8] antialiased selection:bg-[#D4FF3A] selection:text-[#0A0D0B]">
+      <body className="min-h-screen bg-[#0E121D] font-sans text-[#E6E8F0] antialiased selection:bg-[#E07A5F] selection:text-[#120A08]">
         {children}
       </body>
     </html>

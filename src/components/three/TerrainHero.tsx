@@ -150,11 +150,11 @@ const TERRAIN_FRAGMENT = /* glsl */ `
   void main() {
     float h = clamp(vHeight / uMaxHeight, 0.0, 1.0);
 
-    // Dark topographic slate-olive palette matching product studio shots
-    vec3 valley = vec3(0.075, 0.105, 0.082);
-    vec3 forest = vec3(0.145, 0.195, 0.155);
-    vec3 ridge = vec3(0.275, 0.325, 0.275);
-    vec3 summit = vec3(0.49, 0.53, 0.47);
+    // Midnight alpine slate-navy palette matching Stitch DESIGN.md
+    vec3 valley = vec3(0.082, 0.105, 0.165);
+    vec3 forest = vec3(0.125, 0.158, 0.235);
+    vec3 ridge = vec3(0.22, 0.265, 0.355);
+    vec3 summit = vec3(0.45, 0.49, 0.57);
 
     vec3 baseColor = mix(valley, forest, smoothstep(0.08, 0.38, h));
     baseColor = mix(baseColor, ridge, smoothstep(0.36, 0.72, h));
@@ -175,19 +175,18 @@ const TERRAIN_FRAGMENT = /* glsl */ `
     vec3 n = normalize(vNormalDir);
     float diff = max(dot(n, normalize(uKeyLightDir)), 0.0);
     float rim = pow(max(dot(n, normalize(uRimLightDir)), 0.0), 1.8);
-    float amb = 0.28 + h * 0.14;
+    float amb = 0.32 + h * 0.14;
 
-    // Warm orange bounce along the central summit crest
+    // Warm terracotta bounce along the central summit crest
     float warmPulse = 0.88 + 0.12 * sin(uTime * 1.2);
     float centerGlow = exp(-dot(vWorldPos.xz, vWorldPos.xz) * 0.09) * h;
-    vec3 lit = baseColor * (amb + diff * 0.92) + vec3(0.84, 1.0, 0.23) * rim * 0.14;
-    lit += vec3(1.0, 0.415, 0.17) * centerGlow * 0.14 * warmPulse;
+    vec3 lit = baseColor * (amb + diff * 0.92) + vec3(0.847, 0.706, 0.604) * rim * 0.18;
+    lit += vec3(0.878, 0.478, 0.373) * centerGlow * 0.18 * warmPulse;
 
-    // Apply minor subtle carved lines + glowing volt major contours
-    lit = mix(lit, lit + vec3(0.11, 0.14, 0.10), minorLine * 0.48);
-    lit = mix(lit, vec3(0.83, 1.0, 0.23), majorLine * 0.28);
+    // Apply minor subtle carved lines + warm sand-amber major contours
+    lit = mix(lit, lit + vec3(0.09, 0.11, 0.16), minorLine * 0.46);
+    lit = mix(lit, vec3(0.847, 0.706, 0.604), majorLine * 0.34);
 
-    // Subtle tone lift so silhouette stays rich against #0A0D0B
     gl_FragColor = vec4(lit, 1.0);
   }
 `;
@@ -261,14 +260,23 @@ function DioramaScene({
       [2.95, -2.55],
     ];
 
-    const curvePts = rawXZ.map(([x, z]) => new THREE.Vector3(x, sample(x, z) + 0.065, z));
-    const curve = new THREE.CatmullRomCurve3(curvePts, false, "centripetal", 0.55);
+    const curvePts = rawXZ.map(([x, z]) => new THREE.Vector3(x, sample(x, z) + 0.11, z));
+    const baseCurve = new THREE.CatmullRomCurve3(curvePts, false, "centripetal", 0.55);
+    // Re-sample densely against actual terrain height so route never dips inside slopes
+    const densePts: THREE.Vector3[] = [];
+    const sampleCount = 72;
+    for (let i = 0; i <= sampleCount; i++) {
+      const pt = baseCurve.getPoint(i / sampleCount);
+      const groundY = sample(pt.x, pt.z);
+      densePts.push(new THREE.Vector3(pt.x, Math.max(pt.y, groundY + 0.085), pt.z));
+    }
+    const curve = new THREE.CatmullRomCurve3(densePts, false, "centripetal", 0.5);
     const tubeGeo = new THREE.TubeGeometry(curve, isMobile ? 160 : 240, 0.055, 10, false);
     const totalIndices = tubeGeo.index ? tubeGeo.index.count : tubeGeo.attributes.position.count;
 
     // Locate summit marker point along route
-    let bestPt = curvePts[0];
-    for (const p of curvePts) {
+    let bestPt = densePts[0];
+    for (const p of densePts) {
       if (p.y > bestPt.y) bestPt = p;
     }
 
@@ -358,66 +366,66 @@ function DioramaScene({
       );
     }
 
-    // 4. Subtle scroll-linked camera tilt & zoom
+    // 4. Subtle scroll-linked camera tilt & zoom (framed with headroom for summit flag + walnut plinth)
     const sp = scrollProgressRef.current;
-    const baseZ = isMobile ? 10.6 : 9.4;
-    const baseY = isMobile ? 6.2 : 5.1;
-    const targetCamZ = baseZ - sp * 1.4;
-    const targetCamY = baseY + sp * 1.65;
+    const baseZ = isMobile ? 13.4 : 12.6;
+    const baseY = isMobile ? 7.2 : 6.8;
+    const targetCamZ = baseZ - sp * 1.1;
+    const targetCamY = baseY + sp * 1.1;
     camera.position.z = THREE.MathUtils.lerp(camera.position.z, targetCamZ, 0.06);
     camera.position.y = THREE.MathUtils.lerp(camera.position.y, targetCamY, 0.06);
-    camera.lookAt(isMobile ? 0 : -0.35, 0.45, 0);
+    camera.lookAt(0, 0.45, 0);
   });
 
   return (
     <>
-      <color attach="background" args={["#0A0D0B"]} />
-      <fog attach="fog" args={["#0A0D0B", 11, 24]} />
+      <color attach="background" args={["#131826"]} />
+      <fog attach="fog" args={["#131826", 16, 32]} />
 
-      <ambientLight intensity={0.45} />
-      <directionalLight position={[6, 10, 5]} intensity={1.6} color="#F6F7EE" />
-      <directionalLight position={[-6, 4, -6]} intensity={0.85} color="#D4FF3A" />
-      <pointLight position={[0, 2.5, 0]} intensity={2.2} distance={8} color="#FF6A2B" />
+      <ambientLight intensity={0.5} />
+      <directionalLight position={[6, 10, 5]} intensity={1.55} color="#F4F1EC" />
+      <directionalLight position={[-6, 4, -6]} intensity={0.9} color="#D8B49A" />
+      <pointLight position={[0, 2.5, 0]} intensity={2.1} distance={8} color="#E07A5F" />
 
-      <group ref={groupRef} position={[isMobile ? 0 : 0.7, -0.35, 0]} rotation={[0, -0.45, 0]}>
+      <group ref={groupRef} position={[0, -0.55, 0]} rotation={[0, -0.45, 0]}>
         {/* Sculpted terrain top surface with anti-aliased contour shader */}
         <mesh geometry={terrainGeo} material={shaderMaterial} />
 
-        {/* Solid side walls matching the dark carved olive-slate resin */}
+        {/* Solid side walls matching the midnight slate block */}
         <mesh geometry={sidesGeo}>
-          <meshStandardMaterial color="#182019" roughness={0.86} metalness={0.08} />
+          <meshStandardMaterial color="#181E2E" roughness={0.86} metalness={0.08} />
         </mesh>
 
-        {/* Subtle warm recessed LED glow under the model block (matches LED product) */}
+        {/* Subtle warm recessed LED glow under the model block */}
         <mesh position={[0, -0.005, 0]} rotation={[-Math.PI / 2, 0, 0]}>
           <planeGeometry args={[TERRAIN_SIZE + 0.34, TERRAIN_SIZE + 0.34]} />
-          <meshBasicMaterial color="#FF8A3D" transparent opacity={0.34} />
+          <meshBasicMaterial color="#E07A5F" transparent opacity={0.3} />
         </mesh>
 
         {/* Dark walnut wood plinth base */}
         <mesh position={[0, -0.3, 0]}>
           <boxGeometry args={[TERRAIN_SIZE + 0.92, 0.56, TERRAIN_SIZE + 0.92]} />
-          <meshStandardMaterial color="#3B2A1E" roughness={0.62} metalness={0.08} />
+          <meshStandardMaterial color="#3B281B" roughness={0.62} metalness={0.08} />
         </mesh>
 
         {/* Lower chamfer shadow tier */}
         <mesh position={[0, -0.62, 0]}>
           <boxGeometry args={[TERRAIN_SIZE + 1.06, 0.14, TERRAIN_SIZE + 1.06]} />
-          <meshStandardMaterial color="#211710" roughness={0.78} metalness={0.05} />
+          <meshStandardMaterial color="#24170E" roughness={0.78} metalness={0.05} />
         </mesh>
 
         {/* Brushed brass nameplate on front of walnut base */}
         <mesh position={[0, -0.28, (TERRAIN_SIZE + 0.92) / 2 + 0.025]}>
           <boxGeometry args={[1.65, 0.24, 0.05]} />
-          <meshStandardMaterial color="#C8A862" roughness={0.32} metalness={0.82} />
+          <meshStandardMaterial color="#D8B49A" roughness={0.32} metalness={0.82} />
         </mesh>
 
-        {/* Animated orange trail route tube */}
+        {/* Animated terracotta trail route tube */}
         <mesh ref={tubeRef} geometry={routeTubeGeo}>
           <meshStandardMaterial
-            color="#FF6A2B"
-            emissive="#FF5511"
-            emissiveIntensity={1.65}
+            color="#E07A5F"
+            emissive="#E07A5F"
+            emissiveIntensity={1.55}
             roughness={0.28}
             metalness={0.1}
             toneMapped={false}
@@ -427,22 +435,22 @@ function DioramaScene({
         {/* Moving glowing runner beacon */}
         <mesh ref={runnerRef}>
           <sphereGeometry args={[0.11, 20, 20]} />
-          <meshBasicMaterial color="#FFF3C4" toneMapped={false} />
+          <meshBasicMaterial color="#FFF3E6" toneMapped={false} />
         </mesh>
         <mesh ref={haloRef}>
           <sphereGeometry args={[0.24, 16, 16]} />
-          <meshBasicMaterial color="#D4FF3A" transparent opacity={0.35} depthWrite={false} />
+          <meshBasicMaterial color="#D8B49A" transparent opacity={0.38} depthWrite={false} />
         </mesh>
 
-        {/* Start marker (volt dot + pole) */}
+        {/* Start marker (sand-amber dot + pole) */}
         <group position={[startPoint.x, startPoint.y, startPoint.z]}>
           <mesh position={[0, 0.22, 0]}>
             <cylinderGeometry args={[0.02, 0.02, 0.44, 8]} />
-            <meshStandardMaterial color="#D4FF3A" emissive="#D4FF3A" emissiveIntensity={0.6} />
+            <meshStandardMaterial color="#D8B49A" emissive="#D8B49A" emissiveIntensity={0.6} />
           </mesh>
           <mesh position={[0, 0.46, 0]}>
             <sphereGeometry args={[0.085, 14, 14]} />
-            <meshBasicMaterial color="#D4FF3A" toneMapped={false} />
+            <meshBasicMaterial color="#D8B49A" toneMapped={false} />
           </mesh>
         </group>
 
@@ -450,11 +458,11 @@ function DioramaScene({
         <group position={[summitPoint.x, summitPoint.y, summitPoint.z]}>
           <mesh position={[0, 0.34, 0]}>
             <cylinderGeometry args={[0.018, 0.018, 0.68, 8]} />
-            <meshStandardMaterial color="#EDEFE8" roughness={0.3} metalness={0.6} />
+            <meshStandardMaterial color="#E6E8F0" roughness={0.3} metalness={0.6} />
           </mesh>
           <mesh position={[0.14, 0.56, 0]} rotation={[0, 0, -Math.PI / 2]}>
             <coneGeometry args={[0.12, 0.28, 3]} />
-            <meshBasicMaterial color="#FF6A2B" toneMapped={false} />
+            <meshBasicMaterial color="#E07A5F" toneMapped={false} />
           </mesh>
         </group>
 
@@ -462,11 +470,11 @@ function DioramaScene({
         <group position={[finishPoint.x, finishPoint.y, finishPoint.z]}>
           <mesh position={[0, 0.22, 0]}>
             <cylinderGeometry args={[0.02, 0.02, 0.44, 8]} />
-            <meshStandardMaterial color="#FF6A2B" emissive="#FF6A2B" emissiveIntensity={0.7} />
+            <meshStandardMaterial color="#E07A5F" emissive="#E07A5F" emissiveIntensity={0.7} />
           </mesh>
           <mesh position={[0, 0.46, 0]}>
             <octahedronGeometry args={[0.11, 0]} />
-            <meshBasicMaterial color="#FF6A2B" toneMapped={false} />
+            <meshBasicMaterial color="#E07A5F" toneMapped={false} />
           </mesh>
         </group>
       </group>
@@ -560,7 +568,7 @@ export default function TerrainHero() {
         <Canvas
           dpr={[1, 1.75]}
           frameloop={inView ? "always" : "never"}
-          camera={{ fov: 36, near: 0.1, far: 50, position: [0.4, 5.1, 9.4] }}
+          camera={{ fov: 38, near: 0.1, far: 60, position: [0.4, 6.8, 12.6] }}
           gl={{
             antialias: true,
             powerPreference: "high-performance",

@@ -1,22 +1,48 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
-import { isSupabaseConfigured } from "@/lib/supabase/env";
+import {
+  getAdminBasePath,
+  isEmailAllowedAdmin,
+  isSupabaseConfigured,
+} from "@/lib/supabase/env";
 
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
+  const adminBase = getAdminBasePath();
 
-  if (!pathname.startsWith("/admin")) {
+  // 1. Chặn hoàn toàn truy cập trực tiếp vào /admin hoặc /admin/* (trả 404 như không tồn tại)
+  if (pathname === "/admin" || pathname.startsWith("/admin/")) {
+    const notFoundUrl = request.nextUrl.clone();
+    notFoundUrl.pathname = "/_not-found";
+    const res = NextResponse.rewrite(notFoundUrl, { status: 404 });
+    res.headers.set("X-Robots-Tag", "noindex, nofollow, noarchive");
+    return res;
+  }
+
+  // 2. Chỉ xử lý các request đi qua đường dẫn quản trị bí mật (ADMIN_PATH)
+  const isSecretAdmin =
+    pathname === adminBase || pathname.startsWith(`${adminBase}/`);
+  if (!isSecretAdmin) {
     return NextResponse.next();
   }
 
-  // If Supabase env is not configured yet, let /admin render the setup notice.
+  const subPath = pathname.slice(adminBase.length); // "" hoặc "/login"
+  const internalPath = `/admin${subPath}`;
+  const isLoginRoute = subPath === "/login" || subPath.startsWith("/login/");
+
+  const rewriteUrl = request.nextUrl.clone();
+  rewriteUrl.pathname = internalPath;
+
+  // Nếu chưa cấu hình Supabase, rewrite sang /admin để hiển thị hướng dẫn cài đặt
   if (!isSupabaseConfigured()) {
-    return NextResponse.next();
+    const res = NextResponse.rewrite(rewriteUrl);
+    res.headers.set("X-Robots-Tag", "noindex, nofollow, noarchive");
+    return res;
   }
 
-  let supabaseResponse = NextResponse.next({
-    request,
-  });
+  let supabaseResponse = NextResponse.rewrite(rewriteUrl);
+  supabaseResponse.headers.set("X-Robots-Tag", "noindex, nofollow, noarchive");
+  supabaseResponse.headers.set("Cache-Control", "no-store, max-age=0");
 
   const supabase = createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -30,7 +56,9 @@ export async function proxy(request: NextRequest) {
           cookiesToSet.forEach(({ name, value }) =>
             request.cookies.set(name, value)
           );
-          supabaseResponse = NextResponse.next({ request });
+          supabaseResponse = NextResponse.rewrite(rewriteUrl);
+          supabaseResponse.headers.set("X-Robots-Tag", "noindex, nofollow, noarchive");
+          supabaseResponse.headers.set("Cache-Control", "no-store, max-age=0");
           cookiesToSet.forEach(({ name, value, options }) =>
             supabaseResponse.cookies.set(name, value, options)
           );
@@ -43,23 +71,27 @@ export async function proxy(request: NextRequest) {
     data: { user },
   } = await supabase.auth.getUser();
 
-  const isLoginRoute = pathname.startsWith("/admin/login");
+  const isAllowed = Boolean(user && isEmailAllowedAdmin(user.email));
 
-  if (!user && !isLoginRoute) {
+  if (!isAllowed && !isLoginRoute) {
     const loginUrl = request.nextUrl.clone();
-    loginUrl.pathname = "/admin/login";
-    return NextResponse.redirect(loginUrl);
+    loginUrl.pathname = `${adminBase}/login`;
+    const redirectRes = NextResponse.redirect(loginUrl);
+    redirectRes.headers.set("X-Robots-Tag", "noindex, nofollow, noarchive");
+    return redirectRes;
   }
 
-  if (user && isLoginRoute) {
+  if (isAllowed && isLoginRoute) {
     const adminUrl = request.nextUrl.clone();
-    adminUrl.pathname = "/admin";
-    return NextResponse.redirect(adminUrl);
+    adminUrl.pathname = adminBase;
+    const redirectRes = NextResponse.redirect(adminUrl);
+    redirectRes.headers.set("X-Robots-Tag", "noindex, nofollow, noarchive");
+    return redirectRes;
   }
 
   return supabaseResponse;
 }
 
 export const config = {
-  matcher: ["/admin/:path*"],
+  matcher: ["/((?!_next/static|_next/image|favicon.ico|images/).*)"],
 };

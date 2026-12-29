@@ -2,9 +2,9 @@ import type { SiteContent } from "@/lib/schema";
 
 export const defaultContent: SiteContent = {
   settings: {
-    brandName: "DautrailVN",
-    logoUrl: "",
-    faviconUrl: "",
+    brandName: "Dấu Trail",
+    logoUrl: "/images/dautrail-logo.webp",
+    faviconUrl: "/images/dautrail-logo.webp",
     logoHeight: 36,
     showBrandNameWithLogo: true,
     messengerUrl: "https://m.me/100084940614676",

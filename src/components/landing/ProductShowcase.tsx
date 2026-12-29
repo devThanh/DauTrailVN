@@ -27,7 +27,6 @@ export function ProductShowcase({
   const activeCategories = categories.filter((c) => c.isActive !== false);
   const activeCatIds = new Set(activeCategories.map((c) => c.id));
 
-  // Ẩn sản phẩm bản nháp (draft) khỏi khách xem
   const publicProducts = products.filter(
     (p) => p.status !== "draft" && (activeCatIds.size === 0 || activeCatIds.has(p.categoryId))
   );
@@ -41,31 +40,31 @@ export function ProductShowcase({
     activeCategories.find((c) => c.id === id)?.name ?? "";
 
   return (
-    <section id="san-pham" className="relative py-20 sm:py-28">
+    <section id="san-pham" className="relative bg-[#0E121D] py-16 sm:py-24">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <Reveal className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.22em] text-[#D4FF3A]">
+            <p className="font-mono text-xs font-medium uppercase tracking-[0.16em] text-[#D8B49A]">
               Bộ sưu tập kỷ vật trail
             </p>
-            <h2 className="mt-2 font-display text-4xl uppercase leading-[0.98] tracking-tight text-[#EDEFE8] sm:text-5xl lg:text-6xl">
+            <h2 className="mt-2 font-display text-3xl font-bold leading-tight tracking-tight text-[#E6E8F0] sm:text-4xl lg:text-5xl">
               Mỗi cung đường — Một tác phẩm
             </h2>
           </div>
-          <p className="max-w-md text-sm leading-relaxed text-[#8A958C] sm:text-base">
-            Chọn mẫu bạn ưng ý để xem thông số chi tiết hoặc bấm nhắn Messenger. DautrailVN dựng mô phỏng 3D riêng theo đúng cự ly và tên giải của bạn.
+          <p className="max-w-md text-sm leading-relaxed text-[#A5ACC4] sm:text-base">
+            Chọn mẫu bạn ưng ý để xem thông số chi tiết hoặc bấm nhắn Messenger. Dấu Trail dựng mô phỏng 3D riêng theo đúng cự ly và tên giải của bạn.
           </p>
         </Reveal>
 
-        {/* Category Filter Tabs */}
-        <div className="mt-10 flex gap-2 overflow-x-auto pb-2 no-scrollbar">
+        {/* Category Filter Chips */}
+        <div className="mt-8 flex gap-2 overflow-x-auto pb-2 no-scrollbar">
           <button
             type="button"
             onClick={() => setActiveCat("all")}
-            className={`shrink-0 rounded-full border px-5 py-2.5 text-sm font-semibold transition ${
+            className={`shrink-0 rounded-full border px-4 py-2 text-xs font-semibold transition-colors duration-150 sm:text-sm ${
               activeCat === "all"
-                ? "border-[#D4FF3A] bg-[#D4FF3A] text-[#0A0D0B]"
-                : "border-[#1F2A22] bg-[#121813] text-[#8A958C] hover:border-[#D4FF3A]/40 hover:text-[#EDEFE8]"
+                ? "border-[#E07A5F] bg-[#E07A5F] text-[#120A08]"
+                : "border-[#2B334A] bg-[#181E2E] text-[#A5ACC4] hover:border-[#E07A5F]/60 hover:text-[#E6E8F0]"
             }`}
           >
             Tất cả ({publicProducts.length})
@@ -78,10 +77,10 @@ export function ProductShowcase({
                 key={cat.id}
                 type="button"
                 onClick={() => setActiveCat(cat.id)}
-                className={`shrink-0 rounded-full border px-5 py-2.5 text-sm font-semibold transition ${
+                className={`shrink-0 rounded-full border px-4 py-2 text-xs font-semibold transition-colors duration-150 sm:text-sm ${
                   active
-                    ? "border-[#D4FF3A] bg-[#D4FF3A] text-[#0A0D0B]"
-                    : "border-[#1F2A22] bg-[#121813] text-[#8A958C] hover:border-[#D4FF3A]/40 hover:text-[#EDEFE8]"
+                    ? "border-[#E07A5F] bg-[#E07A5F] text-[#120A08]"
+                    : "border-[#2B334A] bg-[#181E2E] text-[#A5ACC4] hover:border-[#E07A5F]/60 hover:text-[#E6E8F0]"
                 }`}
               >
                 {cat.name} ({count})
@@ -101,8 +100,8 @@ export function ProductShowcase({
             const isOutOfStock = product.status === "out_of_stock";
 
             return (
-              <Reveal key={product.id} delay={(idx % 3) * 0.06}>
-                <article className="group flex h-full flex-col overflow-hidden rounded-3xl border border-[#1F2A22] bg-[#121813] transition duration-300 hover:border-[#D4FF3A]/40 hover:shadow-[0_20px_60px_-25px_rgba(212,255,58,0.18)]">
+              <Reveal key={product.id} delay={(idx % 3) * 0.05}>
+                <article className="group flex h-full flex-col overflow-hidden rounded-xl border border-[#2B334A] bg-[#131826] transition-colors duration-150 hover:border-[#7D85A1]">
                   <button
                     type="button"
                     onClick={() => {
@@ -115,13 +114,13 @@ export function ProductShowcase({
                         index: 0,
                       });
                     }}
-                    className="relative aspect-[4/3] w-full overflow-hidden bg-[#0A0D0B] text-left"
+                    className="relative aspect-[4/3] w-full overflow-hidden bg-[#0B0E17] text-left"
                     aria-label={`Xem ảnh ${product.name}`}
                   >
                     <img
                       src={primaryImg}
                       alt={product.name}
-                      className={`h-full w-full object-cover transition duration-700 ease-out group-hover:scale-105 ${
+                      className={`h-full w-full object-cover transition duration-500 ease-out group-hover:scale-105 ${
                         secondaryImg ? "group-hover:opacity-0" : ""
                       } ${isOutOfStock ? "opacity-60 grayscale-[35%]" : ""}`}
                     />
@@ -129,36 +128,38 @@ export function ProductShowcase({
                       <img
                         src={secondaryImg}
                         alt={`${product.name} - góc 2`}
-                        className="absolute inset-0 h-full w-full object-cover opacity-0 transition duration-700 ease-out group-hover:scale-105 group-hover:opacity-100"
+                        className="absolute inset-0 h-full w-full object-cover opacity-0 transition duration-500 ease-out group-hover:scale-105 group-hover:opacity-100"
                       />
                     )}
-                    <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#121813]/85 via-transparent to-transparent" />
 
-                    <div className="absolute left-4 top-4 flex flex-wrap gap-1.5">
+                    <div className="absolute left-3.5 top-3.5 flex flex-wrap gap-1.5">
+                      <span className="rounded-sm border border-[#2B334A] bg-[#0E121D]/90 px-2 py-0.5 font-mono text-[11px] font-medium text-[#D8B49A]">
+                        DT-0{idx + 1}
+                      </span>
                       {isOutOfStock ? (
-                        <span className="rounded-full border border-white/20 bg-black/80 px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-[#8A958C] backdrop-blur-md">
+                        <span className="rounded-sm border border-[#2B334A] bg-[#0E121D]/90 px-2.5 py-0.5 font-mono text-[11px] font-medium uppercase text-[#A5ACC4]">
                           Tạm hết hàng
                         </span>
                       ) : (
                         product.badge && (
-                          <span className="rounded-full border border-[#FF6A2B]/40 bg-[#0A0D0B]/80 px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-[#FF6A2B] backdrop-blur-md">
+                          <span className="rounded-sm border border-[#E07A5F]/40 bg-[#0E121D]/90 px-2.5 py-0.5 font-mono text-[11px] font-medium uppercase text-[#E07A5F]">
                             {product.badge}
                           </span>
                         )
                       )}
                     </div>
 
-                    <span className="absolute bottom-3 right-3 flex h-9 w-9 items-center justify-center rounded-full border border-white/15 bg-[#0A0D0B]/70 text-[#EDEFE8] opacity-0 backdrop-blur-md transition group-hover:opacity-100">
+                    <span className="absolute bottom-3 right-3 flex h-8 w-8 items-center justify-center rounded-md border border-[#2B334A] bg-[#0E121D]/85 text-[#E6E8F0] opacity-0 transition group-hover:opacity-100">
                       <Expand className="h-4 w-4" />
                     </span>
                   </button>
 
-                  <div className="flex flex-1 flex-col p-6">
-                    <div className="flex items-center justify-between gap-2 text-[11px] font-semibold uppercase tracking-wider text-[#8A958C]">
+                  <div className="flex flex-1 flex-col p-5">
+                    <div className="flex items-center justify-between gap-2 font-mono text-[11px] uppercase tracking-wider text-[#A5ACC4]">
                       <span>{getCategoryName(product.categoryId)}</span>
                       <Link
                         href={`/san-pham/${slug}`}
-                        className="inline-flex items-center gap-1 text-[#EDEFE8]/70 transition hover:text-[#D4FF3A]"
+                        className="inline-flex items-center gap-1 text-[#D8B49A] transition-colors hover:text-[#E07A5F]"
                       >
                         <span>Chi tiết</span>
                         <ArrowUpRight className="h-3.5 w-3.5" />
@@ -166,12 +167,12 @@ export function ProductShowcase({
                     </div>
 
                     <Link href={`/san-pham/${slug}`} className="group/title mt-2 block">
-                      <h3 className="text-lg font-bold leading-snug text-[#EDEFE8] transition group-hover/title:text-[#D4FF3A]">
+                      <h3 className="text-lg font-semibold leading-snug text-[#E6E8F0] transition-colors group-hover/title:text-[#E07A5F]">
                         {product.name}
                       </h3>
                     </Link>
 
-                    <p className="mt-2.5 flex-1 text-sm leading-relaxed text-[#8A958C]">
+                    <p className="mt-2 flex-1 text-sm leading-relaxed text-[#A5ACC4]">
                       {product.description}
                     </p>
 
@@ -180,25 +181,25 @@ export function ProductShowcase({
                         {product.variants.slice(0, 3).map((v, i) => (
                           <span
                             key={i}
-                            className="rounded-lg border border-[#1F2A22] bg-[#0A0D0B] px-2.5 py-1 text-[11px] text-[#EDEFE8]/80"
+                            className="rounded-sm border border-[#2B334A] bg-[#181E2E] px-2 py-0.5 text-[11px] text-[#E6E8F0]/85"
                           >
                             {v.name}
                           </span>
                         ))}
                         {product.variants.length > 3 && (
-                          <span className="rounded-lg border border-[#1F2A22] bg-[#0A0D0B] px-2 py-1 text-[11px] text-[#8A958C]">
+                          <span className="rounded-sm border border-[#2B334A] bg-[#181E2E] px-2 py-0.5 text-[11px] text-[#A5ACC4]">
                             +{product.variants.length - 3}
                           </span>
                         )}
                       </div>
                     )}
 
-                    <div className="mt-5 flex items-center justify-between gap-3 border-t border-[#1F2A22] pt-4">
+                    <div className="mt-5 flex items-center justify-between gap-3 border-t border-[#2B334A] pt-4">
                       <div>
-                        <span className="block text-[10px] uppercase tracking-wider text-[#8A958C]">
+                        <span className="block font-mono text-[10px] uppercase tracking-wider text-[#A5ACC4]">
                           Giá tham khảo
                         </span>
-                        <span className="text-sm font-bold text-[#D4FF3A]">
+                        <span className="font-mono text-sm font-semibold tabular-nums text-[#D8B49A]">
                           {product.priceText}
                         </span>
                       </div>
@@ -208,7 +209,7 @@ export function ProductShowcase({
                         target="_blank"
                         rel="noopener"
                         onClick={() => trackContact(ref)}
-                        className="btn-volt inline-flex items-center gap-2 rounded-full px-4 py-2.5 text-xs font-bold sm:text-sm"
+                        className="btn-volt inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-semibold sm:text-sm"
                       >
                         <MessengerIcon className="h-4 w-4" />
                         <span>{product.ctaLabel || "Nhắn tư vấn"}</span>
@@ -222,7 +223,7 @@ export function ProductShowcase({
         </div>
 
         {visibleProducts.length === 0 && (
-          <div className="mt-8 rounded-2xl border border-[#1F2A22] bg-[#121813] p-10 text-center text-[#8A958C]">
+          <div className="mt-8 rounded-xl border border-[#2B334A] bg-[#131826] p-10 text-center text-[#A5ACC4]">
             Chưa có sản phẩm trong danh mục này.
           </div>
         )}

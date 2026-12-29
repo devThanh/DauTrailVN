@@ -51,7 +51,7 @@ export default async function ProductDetailPage({
     .slice(0, 3);
 
   return (
-    <main className="min-h-screen bg-[#0A0D0B] text-[#EDEFE8]">
+    <main className="min-h-screen bg-[#0E121D] text-[#E6E8F0]">
       <Navbar settings={content.settings} />
       <ProductDetailView
         product={product}

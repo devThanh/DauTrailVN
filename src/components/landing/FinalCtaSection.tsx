@@ -15,39 +15,37 @@ export function FinalCtaSection({
   const href = messengerLink(settings.messengerUrl, "final");
 
   return (
-    <section className="topo-bg relative overflow-hidden border-t border-[#1F2A22] bg-[#0D120E] py-24 sm:py-32">
-      <div className="pointer-events-none absolute left-1/2 top-1/2 h-[420px] w-[420px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#D4FF3A]/10 blur-[120px]" />
-
+    <section className="topo-bg relative overflow-hidden border-t border-[#2B334A] bg-[#141928] py-20 sm:py-28">
       <div className="relative mx-auto max-w-4xl px-4 text-center sm:px-6 lg:px-8">
         <Reveal>
-          <span className="inline-flex items-center gap-2 rounded-full border border-[#FF6A2B]/40 bg-[#FF6A2B]/10 px-4 py-1.5 text-xs font-semibold uppercase tracking-[0.18em] text-[#FF6A2B]">
+          <span className="inline-flex items-center gap-2 rounded-sm border border-[#2B334A] bg-[#181E2E] px-3.5 py-1.5 font-mono text-xs font-medium uppercase tracking-[0.14em] text-[#D8B49A]">
             Sẵn sàng dựng mẫu riêng cho bạn
           </span>
 
-          <h2 className="mt-6 font-display text-[clamp(2.5rem,6.5vw,5.2rem)] uppercase leading-[0.96] tracking-tight text-[#EDEFE8]">
+          <h2 className="mt-6 font-display text-3xl font-bold leading-[1.08] tracking-tight text-[#E6E8F0] sm:text-5xl">
             {finalCta.title}
           </h2>
 
           {finalCta.subtitle && (
-            <p className="mx-auto mt-5 max-w-2xl text-base leading-relaxed text-[#EDEFE8]/75 sm:text-lg">
+            <p className="mx-auto mt-4 max-w-2xl text-base leading-relaxed text-[#A5ACC4]">
               {finalCta.subtitle}
             </p>
           )}
 
-          <div className="mt-10 flex flex-col items-center justify-center gap-4 sm:flex-row">
+          <div className="mt-8 flex flex-col items-center justify-center gap-4 sm:flex-row">
             <a
               href={href}
               target="_blank"
               rel="noopener"
               onClick={() => trackContact("final")}
-              className="btn-volt inline-flex w-full items-center justify-center gap-3 rounded-full px-10 py-5 text-lg font-bold sm:w-auto"
+              className="btn-volt inline-flex w-full items-center justify-center gap-2.5 rounded-full px-8 py-4 text-base font-semibold sm:w-auto"
             >
-              <MessengerIcon className="h-6 w-6" />
+              <MessengerIcon className="h-5 w-5" />
               <span>{finalCta.ctaLabel}</span>
             </a>
           </div>
 
-          <p className="mt-5 text-xs text-[#8A958C]">
+          <p className="mt-5 font-mono text-xs text-[#A5ACC4]">
             Tư vấn 1-1 qua Facebook Messenger • Xem trước bản 3D trước khi chế tác
           </p>
         </Reveal>

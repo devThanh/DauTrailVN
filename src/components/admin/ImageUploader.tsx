@@ -97,7 +97,7 @@ export function ImageUploader({
 
   return (
     <div>
-      <span className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-[#8A958C]">
+      <span className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-[#A5ACC4]">
         {label}
       </span>
 
@@ -114,13 +114,13 @@ export function ImageUploader({
         }}
         className={`rounded-2xl border border-dashed p-4 transition ${
           dragging
-            ? "border-[#D4FF3A] bg-[#D4FF3A]/5"
-            : "border-[#1F2A22] bg-[#0A0D0B]"
+            ? "border-[#E07A5F] bg-[#E07A5F]/5"
+            : "border-[#2B334A] bg-[#0E121D]"
         }`}
       >
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#121813] text-[#D4FF3A]">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#131826] text-[#E07A5F]">
               {uploading ? (
                 <Loader2 className="h-5 w-5 animate-spin" />
               ) : (
@@ -128,10 +128,10 @@ export function ImageUploader({
               )}
             </div>
             <div>
-              <p className="text-sm font-medium text-[#EDEFE8]">
+              <p className="text-sm font-medium text-[#E6E8F0]">
                 {uploading ? "Đang nén & tải ảnh WebP..." : "Kéo thả ảnh vào đây"}
               </p>
-              <p className="text-[11px] text-[#8A958C]">
+              <p className="text-[11px] text-[#A5ACC4]">
                 Tự động nén WebP ≤ 2000px • Lưu trên Supabase Storage
               </p>
             </div>
@@ -141,7 +141,7 @@ export function ImageUploader({
             type="button"
             disabled={uploading}
             onClick={() => inputRef.current?.click()}
-            className="rounded-full border border-[#1F2A22] bg-[#121813] px-4 py-2 text-xs font-semibold text-[#EDEFE8] transition hover:border-[#D4FF3A]/60 hover:text-[#D4FF3A] disabled:opacity-50"
+            className="rounded-full border border-[#2B334A] bg-[#131826] px-4 py-2 text-xs font-semibold text-[#E6E8F0] transition hover:border-[#E07A5F]/60 hover:text-[#E07A5F] disabled:opacity-50"
           >
             Chọn ảnh từ máy
           </button>
@@ -156,21 +156,21 @@ export function ImageUploader({
         </div>
 
         {/* Manual URL quick paste */}
-        <div className="mt-3 flex gap-2 border-t border-[#1F2A22] pt-3">
+        <div className="mt-3 flex gap-2 border-t border-[#2B334A] pt-3">
           <div className="relative flex-1">
-            <Link2 className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#8A958C]" />
+            <Link2 className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#A5ACC4]" />
             <input
               type="text"
               value={manualUrl}
               onChange={(e) => setManualUrl(e.target.value)}
               placeholder="Hoặc dán URL ảnh (https://... hoặc /images/...)"
-              className="w-full rounded-lg border border-[#1F2A22] bg-[#121813] py-1.5 pl-8 pr-3 text-xs text-[#EDEFE8] placeholder-[#8A958C]/60 outline-none focus:border-[#D4FF3A]/60"
+              className="w-full rounded-lg border border-[#2B334A] bg-[#131826] py-1.5 pl-8 pr-3 text-xs text-[#E6E8F0] placeholder-[#A5ACC4]/60 outline-none focus:border-[#E07A5F]/60"
             />
           </div>
           <button
             type="button"
             onClick={addManualUrl}
-            className="rounded-lg border border-[#1F2A22] bg-[#121813] px-3 py-1.5 text-xs font-medium text-[#EDEFE8] hover:border-[#D4FF3A]/60"
+            className="rounded-lg border border-[#2B334A] bg-[#131826] px-3 py-1.5 text-xs font-medium text-[#E6E8F0] hover:border-[#E07A5F]/60"
           >
             Thêm
           </button>
@@ -183,7 +183,7 @@ export function ImageUploader({
             {value.map((url, idx) => (
               <div
                 key={`${url}-${idx}`}
-                className="group relative overflow-hidden rounded-xl border border-[#1F2A22] bg-[#121813]"
+                className="group relative overflow-hidden rounded-xl border border-[#2B334A] bg-[#131826]"
               >
                 <img
                   src={url}
@@ -191,7 +191,7 @@ export function ImageUploader({
                   className="aspect-square w-full object-cover"
                 />
                 {idx === 0 && multiple && (
-                  <span className="absolute left-1.5 top-1.5 rounded bg-[#D4FF3A] px-1.5 py-0.5 text-[10px] font-bold text-[#0A0D0B]">
+                  <span className="absolute left-1.5 top-1.5 rounded bg-[#E07A5F] px-1.5 py-0.5 text-[10px] font-bold text-[#0E121D]">
                     Chính
                   </span>
                 )}
@@ -203,7 +203,7 @@ export function ImageUploader({
                           type="button"
                           onClick={() => move(idx, idx - 1)}
                           disabled={idx === 0}
-                          className="rounded p-1 text-[#EDEFE8] hover:bg-white/15 disabled:opacity-30"
+                          className="rounded p-1 text-[#E6E8F0] hover:bg-white/15 disabled:opacity-30"
                           aria-label="Sang trái"
                         >
                           <ArrowLeft className="h-3 w-3" />
@@ -212,7 +212,7 @@ export function ImageUploader({
                           type="button"
                           onClick={() => move(idx, idx + 1)}
                           disabled={idx === value.length - 1}
-                          className="rounded p-1 text-[#EDEFE8] hover:bg-white/15 disabled:opacity-30"
+                          className="rounded p-1 text-[#E6E8F0] hover:bg-white/15 disabled:opacity-30"
                           aria-label="Sang phải"
                         >
                           <ArrowRight className="h-3 w-3" />

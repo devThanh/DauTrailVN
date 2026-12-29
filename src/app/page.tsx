@@ -40,7 +40,7 @@ export default async function HomePage() {
   const pixelId = content.settings.fbPixelId?.trim();
 
   return (
-    <main className="min-h-screen bg-[#0A0D0B] text-[#EDEFE8]">
+    <main className="min-h-screen bg-[#0E121D] text-[#E6E8F0]">
       {pixelId && (
         <Script id="meta-pixel" strategy="afterInteractive">
           {`

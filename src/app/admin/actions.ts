@@ -1,10 +1,93 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { siteContentSchema, toSlug, type SiteContent } from "@/lib/schema";
 import { createClient } from "@/lib/supabase/server";
-import { isEmailAllowedAdmin, isSupabaseConfigured } from "@/lib/supabase/env";
+import {
+  getAdminBasePath,
+  isEmailAllowedAdmin,
+  isSupabaseConfigured,
+} from "@/lib/supabase/env";
+
+// Giới hạn đăng nhập sai chống dò mật khẩu (5 lần / 15 phút theo IP + email)
+const LOGIN_WINDOW_MS = 15 * 60 * 1000;
+const MAX_LOGIN_ATTEMPTS = 5;
+const loginAttempts = new Map<string, { count: number; resetAt: number }>();
+
+function checkRateLimit(key: string): { allowed: boolean; retryMinutes: number } {
+  const now = Date.now();
+  const entry = loginAttempts.get(key);
+  if (!entry || now > entry.resetAt) {
+    return { allowed: true, retryMinutes: 0 };
+  }
+  if (entry.count >= MAX_LOGIN_ATTEMPTS) {
+    return {
+      allowed: false,
+      retryMinutes: Math.max(1, Math.ceil((entry.resetAt - now) / 60000)),
+    };
+  }
+  return { allowed: true, retryMinutes: 0 };
+}
+
+function recordFailedAttempt(key: string) {
+  const now = Date.now();
+  const entry = loginAttempts.get(key);
+  if (!entry || now > entry.resetAt) {
+    loginAttempts.set(key, { count: 1, resetAt: now + LOGIN_WINDOW_MS });
+  } else {
+    entry.count += 1;
+  }
+}
+
+export async function loginAction(
+  emailRaw: string,
+  password: string
+): Promise<{ ok: boolean; error?: string; redirectTo?: string }> {
+  if (!isSupabaseConfigured()) {
+    return { ok: false, error: "Hệ thống chưa được cấu hình." };
+  }
+
+  const email = emailRaw.trim().toLowerCase();
+  const hdrs = await headers();
+  const ip =
+    hdrs.get("x-forwarded-for")?.split(",")[0]?.trim() ||
+    hdrs.get("x-real-ip") ||
+    "local";
+  const rateKey = `${ip}:${email}`;
+
+  const rl = checkRateLimit(rateKey);
+  if (!rl.allowed) {
+    return {
+      ok: false,
+      error: `Quá nhiều lần đăng nhập sai. Vui lòng thử lại sau ${rl.retryMinutes} phút.`,
+    };
+  }
+
+  // Không cho phép đăng nhập nếu email không nằm trong danh sách ADMIN_EMAILS
+  if (!isEmailAllowedAdmin(email)) {
+    recordFailedAttempt(rateKey);
+    return { ok: false, error: "Email hoặc mật khẩu không chính xác." };
+  }
+
+  const supabase = await createClient();
+  const { data, error } = await supabase.auth.signInWithPassword({
+    email,
+    password,
+  });
+
+  if (error || !data.user || !isEmailAllowedAdmin(data.user.email)) {
+    recordFailedAttempt(rateKey);
+    if (data.user) {
+      await supabase.auth.signOut();
+    }
+    return { ok: false, error: "Email hoặc mật khẩu không chính xác." };
+  }
+
+  loginAttempts.delete(rateKey);
+  return { ok: true, redirectTo: getAdminBasePath() };
+}
 
 function ensureUniqueSlugs(data: SiteContent): SiteContent {
   const seenCatSlugs = new Set<string>();
@@ -161,5 +244,5 @@ export async function signOutAction() {
     const supabase = await createClient();
     await supabase.auth.signOut();
   }
-  redirect("/admin/login");
+  redirect(`${getAdminBasePath()}/login`);
 }

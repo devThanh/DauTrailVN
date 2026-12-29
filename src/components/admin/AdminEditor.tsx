@@ -79,7 +79,7 @@ export function AdminEditor({
   userEmail: string;
 }) {
   const [content, setContent] = useState<SiteContent>(initialContent);
-  const [tab, setTab] = useState<TabId>("products");
+  const [tab, setTab] = useState<TabId>("settings");
   const [dirty, setDirty] = useState(false);
   const [saving, setSaving] = useState(false);
   const [toast, setToast] = useState<{ type: "ok" | "err"; msg: string } | null>(null);
@@ -124,30 +124,30 @@ export function AdminEditor({
       : content.products.filter((p) => p.categoryId === productCatFilter);
 
   return (
-    <div className="min-h-screen bg-[#0A0D0B] text-[#EDEFE8]">
+    <div className="min-h-screen bg-[#0E121D] text-[#E6E8F0]">
       {/* Sticky Top Bar */}
-      <header className="sticky top-0 z-30 border-b border-[#1F2A22] bg-[#0A0D0B]/92 backdrop-blur-xl">
+      <header className="sticky top-0 z-30 border-b border-[#2B334A] bg-[#0E121D]/92 backdrop-blur-xl">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6">
           <div className="flex min-w-0 items-center gap-3">
-            <span className="font-display text-lg uppercase tracking-wide text-[#EDEFE8]">
+            <span className="font-display text-lg uppercase tracking-wide text-[#E6E8F0]">
               {content.settings.brandName}
             </span>
-            <span className="hidden rounded-full border border-[#1F2A22] bg-[#121813] px-2.5 py-0.5 text-[11px] font-medium text-[#8A958C] sm:inline-block">
+            <span className="hidden rounded-full border border-[#2B334A] bg-[#131826] px-2.5 py-0.5 text-[11px] font-medium text-[#A5ACC4] sm:inline-block">
               Admin CMS
             </span>
             {dirty && (
-              <span className="rounded-full bg-[#FF6A2B]/15 px-2.5 py-0.5 text-[11px] font-semibold text-[#FF6A2B]">
+              <span className="rounded-full bg-[#D8B49A]/15 px-2.5 py-0.5 text-[11px] font-semibold text-[#D8B49A]">
                 Chưa lưu
               </span>
             )}
           </div>
 
           <div className="flex items-center gap-2">
-            <span className="hidden text-xs text-[#8A958C] lg:inline">{userEmail}</span>
+            <span className="hidden text-xs text-[#A5ACC4] lg:inline">{userEmail}</span>
             <Link
               href="/"
               target="_blank"
-              className="inline-flex items-center gap-1.5 rounded-full border border-[#1F2A22] bg-[#121813] px-3.5 py-2 text-xs font-semibold text-[#EDEFE8] transition hover:border-[#D4FF3A]/50"
+              className="inline-flex items-center gap-1.5 rounded-full border border-[#2B334A] bg-[#131826] px-3.5 py-2 text-xs font-semibold text-[#E6E8F0] transition hover:border-[#E07A5F]/50"
             >
               <ExternalLink className="h-3.5 w-3.5" />
               <span className="hidden sm:inline">Xem trang</span>
@@ -170,7 +170,7 @@ export function AdminEditor({
                 type="submit"
                 aria-label="Đăng xuất"
                 title="Đăng xuất"
-                className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#1F2A22] bg-[#121813] text-[#8A958C] transition hover:border-red-500/40 hover:text-red-400"
+                className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#2B334A] bg-[#131826] text-[#A5ACC4] transition hover:border-red-500/40 hover:text-red-400"
               >
                 <LogOut className="h-4 w-4" />
               </button>
@@ -181,9 +181,9 @@ export function AdminEditor({
 
       {/* Toast Notification */}
       {toast && (
-        <div className="fixed bottom-5 right-5 z-50 flex items-center gap-2.5 rounded-2xl border border-[#1F2A22] bg-[#121813] px-4 py-3 text-sm font-medium shadow-2xl">
+        <div className="fixed bottom-5 right-5 z-50 flex items-center gap-2.5 rounded-2xl border border-[#2B334A] bg-[#131826] px-4 py-3 text-sm font-medium shadow-2xl">
           {toast.type === "ok" ? (
-            <CheckCircle2 className="h-5 w-5 text-[#D4FF3A]" />
+            <CheckCircle2 className="h-5 w-5 text-[#E07A5F]" />
           ) : (
             <XCircle className="h-5 w-5 text-red-400" />
           )}
@@ -204,8 +204,8 @@ export function AdminEditor({
                   onClick={() => setTab(id)}
                   className={`flex shrink-0 items-center gap-2.5 rounded-xl border px-3.5 py-2.5 text-left text-sm font-medium transition ${
                     active
-                      ? "border-[#D4FF3A]/50 bg-[#D4FF3A]/10 text-[#D4FF3A]"
-                      : "border-transparent bg-transparent text-[#8A958C] hover:bg-[#121813] hover:text-[#EDEFE8]"
+                      ? "border-[#E07A5F]/50 bg-[#E07A5F]/10 text-[#E07A5F]"
+                      : "border-transparent bg-transparent text-[#A5ACC4] hover:bg-[#131826] hover:text-[#E6E8F0]"
                   }`}
                 >
                   <Icon className="h-4 w-4 shrink-0" />
@@ -225,11 +225,11 @@ export function AdminEditor({
                 description="Tải lên logo trang web (hỗ trợ cả logo vuông hoặc logo ngang nền trong PNG/WebP), chỉnh kích thước và xem trước trực tiếp."
               >
                 {/* Live Header Preview */}
-                <div className="mb-5 rounded-2xl border border-[#1F2A22] bg-[#0A0D0B] p-4">
-                  <div className="mb-2 text-[10px] font-semibold uppercase tracking-widest text-[#8A958C]">
+                <div className="mb-5 rounded-2xl border border-[#2B334A] bg-[#0E121D] p-4">
+                  <div className="mb-2 text-[10px] font-semibold uppercase tracking-widest text-[#A5ACC4]">
                     Xem trước thanh menu
                   </div>
-                  <div className="flex items-center justify-between rounded-xl border border-[#1F2A22] bg-[#121813]/80 px-4 py-3">
+                  <div className="flex items-center justify-between rounded-xl border border-[#2B334A] bg-[#131826]/80 px-4 py-3">
                     <div className="flex items-center gap-2.5">
                       {content.settings.logoUrl ? (
                         <img
@@ -239,18 +239,18 @@ export function AdminEditor({
                           className="w-auto max-w-[180px] object-contain"
                         />
                       ) : (
-                        <span className="flex h-9 w-9 items-center justify-center rounded-lg border border-[#D4FF3A]/40 bg-[#0A0D0B] text-xs font-bold text-[#D4FF3A]">
+                        <span className="flex h-9 w-9 items-center justify-center rounded-lg border border-[#E07A5F]/40 bg-[#0E121D] text-xs font-bold text-[#E07A5F]">
                           LOGO
                         </span>
                       )}
                       {(!content.settings.logoUrl ||
                         content.settings.showBrandNameWithLogo !== false) && (
-                        <span className="font-display text-xl uppercase tracking-wide text-[#EDEFE8]">
+                        <span className="font-display text-xl uppercase tracking-wide text-[#E6E8F0]">
                           {content.settings.brandName}
                         </span>
                       )}
                     </div>
-                    <span className="rounded-full bg-[#D4FF3A] px-3 py-1 text-[11px] font-bold text-[#0A0D0B]">
+                    <span className="rounded-full bg-[#E07A5F] px-3 py-1 text-[11px] font-bold text-[#0E121D]">
                       Nhắn Messenger
                     </span>
                   </div>
@@ -265,9 +265,9 @@ export function AdminEditor({
                     }
                   />
                   <div>
-                    <span className="mb-1.5 flex items-center justify-between text-xs font-semibold uppercase tracking-wider text-[#8A958C]">
+                    <span className="mb-1.5 flex items-center justify-between text-xs font-semibold uppercase tracking-wider text-[#A5ACC4]">
                       <span>Chiều cao logo</span>
-                      <span className="tabular-nums text-[#D4FF3A]">
+                      <span className="tabular-nums text-[#E07A5F]">
                         {content.settings.logoHeight || 36}px
                       </span>
                     </span>
@@ -283,7 +283,7 @@ export function AdminEditor({
                           settings: { ...p.settings, logoHeight: Number(e.target.value) },
                         }))
                       }
-                      className="mt-2 w-full accent-[#D4FF3A]"
+                      className="mt-2 w-full accent-[#E07A5F]"
                     />
                   </div>
                 </div>
@@ -474,9 +474,9 @@ export function AdminEditor({
                   onChange={(v) => update((p) => ({ ...p, hero: { ...p.hero, routeName: v } }))}
                 />
 
-                <div className="border-t border-[#1F2A22] pt-4">
+                <div className="border-t border-[#2B334A] pt-4">
                   <div className="mb-3 flex items-center justify-between">
-                    <span className="text-xs font-semibold uppercase tracking-wider text-[#8A958C]">
+                    <span className="text-xs font-semibold uppercase tracking-wider text-[#A5ACC4]">
                       3 chỉ số HUD (tối đa 3 hiển thị đẹp nhất)
                     </span>
                     <button
@@ -490,7 +490,7 @@ export function AdminEditor({
                           },
                         }))
                       }
-                      className="inline-flex items-center gap-1 rounded-full border border-[#1F2A22] bg-[#0A0D0B] px-3 py-1 text-xs font-semibold text-[#D4FF3A]"
+                      className="inline-flex items-center gap-1 rounded-full border border-[#2B334A] bg-[#0E121D] px-3 py-1 text-xs font-semibold text-[#E07A5F]"
                     >
                       <Plus className="h-3.5 w-3.5" /> Thêm chỉ số
                     </button>
@@ -499,7 +499,7 @@ export function AdminEditor({
                     {content.hero.stats.map((st, idx) => (
                       <div
                         key={idx}
-                        className="flex flex-wrap items-end gap-2.5 rounded-xl border border-[#1F2A22] bg-[#0A0D0B] p-3"
+                        className="flex flex-wrap items-end gap-2.5 rounded-xl border border-[#2B334A] bg-[#0E121D] p-3"
                       >
                         <div className="min-w-[140px] flex-1">
                           <TextField
@@ -578,7 +578,7 @@ export function AdminEditor({
                     }
                   }}
                   placeholder="Nhập tên giải (vd: Mù Cang Chải Ultra)..."
-                  className="flex-1 rounded-xl border border-[#1F2A22] bg-[#0A0D0B] px-3.5 py-2.5 text-sm text-[#EDEFE8] outline-none focus:border-[#D4FF3A]/70"
+                  className="flex-1 rounded-xl border border-[#2B334A] bg-[#0E121D] px-3.5 py-2.5 text-sm text-[#E6E8F0] outline-none focus:border-[#E07A5F]/70"
                 />
                 <button
                   type="button"
@@ -596,7 +596,7 @@ export function AdminEditor({
                 {content.marquee.map((name, idx) => (
                   <div
                     key={idx}
-                    className="flex items-center justify-between gap-3 rounded-xl border border-[#1F2A22] bg-[#0A0D0B] px-3.5 py-2"
+                    className="flex items-center justify-between gap-3 rounded-xl border border-[#2B334A] bg-[#0E121D] px-3.5 py-2"
                   >
                     <input
                       type="text"
@@ -608,7 +608,7 @@ export function AdminEditor({
                           return { ...p, marquee };
                         })
                       }
-                      className="flex-1 bg-transparent text-sm text-[#EDEFE8] outline-none"
+                      className="flex-1 bg-transparent text-sm text-[#E6E8F0] outline-none"
                     />
                     <ListItemControls
                       index={idx}
@@ -668,11 +668,11 @@ export function AdminEditor({
                 {content.categories.map((cat, idx) => (
                   <div
                     key={cat.id}
-                    className="rounded-2xl border border-[#1F2A22] bg-[#0A0D0B] p-4"
+                    className="rounded-2xl border border-[#2B334A] bg-[#0E121D] p-4"
                   >
                     <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                       <div className="flex items-center gap-3">
-                        <span className="text-xs font-mono text-[#8A958C]">ID: {cat.id}</span>
+                        <span className="text-xs font-mono text-[#A5ACC4]">ID: {cat.id}</span>
                         <ToggleField
                           label={cat.isActive ? "Đang hiện" : "Đang ẩn"}
                           checked={cat.isActive}
@@ -825,8 +825,8 @@ export function AdminEditor({
                   onClick={() => setProductCatFilter("all")}
                   className={`shrink-0 rounded-full border px-3.5 py-1.5 text-xs font-semibold ${
                     productCatFilter === "all"
-                      ? "border-[#D4FF3A] bg-[#D4FF3A] text-[#0A0D0B]"
-                      : "border-[#1F2A22] bg-[#0A0D0B] text-[#8A958C]"
+                      ? "border-[#E07A5F] bg-[#E07A5F] text-[#0E121D]"
+                      : "border-[#2B334A] bg-[#0E121D] text-[#A5ACC4]"
                   }`}
                 >
                   Tất cả
@@ -838,8 +838,8 @@ export function AdminEditor({
                     onClick={() => setProductCatFilter(c.id)}
                     className={`shrink-0 rounded-full border px-3.5 py-1.5 text-xs font-semibold ${
                       productCatFilter === c.id
-                        ? "border-[#D4FF3A] bg-[#D4FF3A] text-[#0A0D0B]"
-                        : "border-[#1F2A22] bg-[#0A0D0B] text-[#8A958C]"
+                        ? "border-[#E07A5F] bg-[#E07A5F] text-[#0E121D]"
+                        : "border-[#2B334A] bg-[#0E121D] text-[#A5ACC4]"
                     }`}
                   >
                     {c.name}
@@ -854,12 +854,12 @@ export function AdminEditor({
                   return (
                     <div
                       key={prod.id}
-                      className="rounded-2xl border border-[#1F2A22] bg-[#0A0D0B] p-4 sm:p-5"
+                      className="rounded-2xl border border-[#2B334A] bg-[#0E121D] p-4 sm:p-5"
                     >
-                      <div className="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-[#1F2A22] pb-3">
+                      <div className="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-[#2B334A] pb-3">
                         <div className="flex flex-wrap items-center gap-2.5">
-                          <span className="text-sm font-bold text-[#EDEFE8]">{prod.name}</span>
-                          <span className="rounded bg-[#121813] px-2 py-0.5 text-[11px] font-mono text-[#8A958C]">
+                          <span className="text-sm font-bold text-[#E6E8F0]">{prod.name}</span>
+                          <span className="rounded bg-[#131826] px-2 py-0.5 text-[11px] font-mono text-[#A5ACC4]">
                             /san-pham/{prod.slug || prod.id}
                           </span>
                         </div>
@@ -913,7 +913,7 @@ export function AdminEditor({
                           placeholder="sa-ban-de-oc-cho"
                         />
                         <label className="block">
-                          <span className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-[#8A958C]">
+                          <span className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-[#A5ACC4]">
                             Danh mục
                           </span>
                           <select
@@ -928,7 +928,7 @@ export function AdminEditor({
                                 return { ...p, products };
                               })
                             }
-                            className="w-full rounded-xl border border-[#1F2A22] bg-[#0A0D0B] px-3.5 py-2.5 text-sm text-[#EDEFE8] outline-none focus:border-[#D4FF3A]/70"
+                            className="w-full rounded-xl border border-[#2B334A] bg-[#0E121D] px-3.5 py-2.5 text-sm text-[#E6E8F0] outline-none focus:border-[#E07A5F]/70"
                           >
                             {content.categories.map((c) => (
                               <option key={c.id} value={c.id}>
@@ -938,7 +938,7 @@ export function AdminEditor({
                           </select>
                         </label>
                         <label className="block">
-                          <span className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-[#8A958C]">
+                          <span className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-[#A5ACC4]">
                             Trạng thái
                           </span>
                           <select
@@ -953,7 +953,7 @@ export function AdminEditor({
                                 return { ...p, products };
                               })
                             }
-                            className="w-full rounded-xl border border-[#1F2A22] bg-[#0A0D0B] px-3.5 py-2.5 text-sm text-[#EDEFE8] outline-none focus:border-[#D4FF3A]/70"
+                            className="w-full rounded-xl border border-[#2B334A] bg-[#0E121D] px-3.5 py-2.5 text-sm text-[#E6E8F0] outline-none focus:border-[#E07A5F]/70"
                           >
                             <option value="active">Đang bán (hiển thị)</option>
                             <option value="draft">Bản nháp (ẩn khỏi web)</option>
@@ -1030,9 +1030,9 @@ export function AdminEditor({
                       </div>
 
                       {/* Dynamic Specs Editor */}
-                      <div className="mt-5 rounded-xl border border-[#1F2A22] bg-[#121813] p-4">
+                      <div className="mt-5 rounded-xl border border-[#2B334A] bg-[#131826] p-4">
                         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-                          <span className="text-xs font-semibold uppercase tracking-wider text-[#8A958C]">
+                          <span className="text-xs font-semibold uppercase tracking-wider text-[#A5ACC4]">
                             Thông số kỹ thuật ({prod.specs.length})
                           </span>
                           <div className="flex gap-2">
@@ -1055,9 +1055,9 @@ export function AdminEditor({
                                     return { ...p, products };
                                   })
                                 }
-                                className="inline-flex items-center gap-1 rounded-full border border-[#1F2A22] bg-[#0A0D0B] px-3 py-1 text-[11px] font-semibold text-[#EDEFE8] hover:border-[#D4FF3A]/50"
+                                className="inline-flex items-center gap-1 rounded-full border border-[#2B334A] bg-[#0E121D] px-3 py-1 text-[11px] font-semibold text-[#E6E8F0] hover:border-[#E07A5F]/50"
                               >
-                                <Sparkles className="h-3 w-3 text-[#D4FF3A]" />
+                                <Sparkles className="h-3 w-3 text-[#E07A5F]" />
                                 Điền theo danh mục
                               </button>
                             )}
@@ -1076,7 +1076,7 @@ export function AdminEditor({
                                   return { ...p, products };
                                 })
                               }
-                              className="inline-flex items-center gap-1 rounded-full border border-[#1F2A22] bg-[#0A0D0B] px-3 py-1 text-[11px] font-semibold text-[#D4FF3A]"
+                              className="inline-flex items-center gap-1 rounded-full border border-[#2B334A] bg-[#0E121D] px-3 py-1 text-[11px] font-semibold text-[#E07A5F]"
                             >
                               <Plus className="h-3 w-3" /> Thêm thông số
                             </button>
@@ -1084,7 +1084,7 @@ export function AdminEditor({
                         </div>
 
                         {prod.specs.length === 0 ? (
-                          <p className="text-xs text-[#8A958C]">
+                          <p className="text-xs text-[#A5ACC4]">
                             Chưa có thông số nào (ví dụ: Kích thước, Chất liệu, Size, Màu sắc...).
                           </p>
                         ) : (
@@ -1104,7 +1104,7 @@ export function AdminEditor({
                                     })
                                   }
                                   placeholder="Tên thông số"
-                                  className="w-1/3 rounded-lg border border-[#1F2A22] bg-[#0A0D0B] px-3 py-1.5 text-xs text-[#EDEFE8] outline-none focus:border-[#D4FF3A]/60"
+                                  className="w-1/3 rounded-lg border border-[#2B334A] bg-[#0E121D] px-3 py-1.5 text-xs text-[#E6E8F0] outline-none focus:border-[#E07A5F]/60"
                                 />
                                 <input
                                   type="text"
@@ -1119,7 +1119,7 @@ export function AdminEditor({
                                     })
                                   }
                                   placeholder="Giá trị (vd: Gỗ óc chó, 25×25cm...)"
-                                  className="flex-1 rounded-lg border border-[#1F2A22] bg-[#0A0D0B] px-3 py-1.5 text-xs text-[#EDEFE8] outline-none focus:border-[#D4FF3A]/60"
+                                  className="flex-1 rounded-lg border border-[#2B334A] bg-[#0E121D] px-3 py-1.5 text-xs text-[#E6E8F0] outline-none focus:border-[#E07A5F]/60"
                                 />
                                 <button
                                   type="button"
@@ -1134,7 +1134,7 @@ export function AdminEditor({
                                       return { ...p, products };
                                     })
                                   }
-                                  className="rounded-lg p-1.5 text-[#8A958C] hover:text-red-400"
+                                  className="rounded-lg p-1.5 text-[#A5ACC4] hover:text-red-400"
                                 >
                                   <Trash2 className="h-3.5 w-3.5" />
                                 </button>
@@ -1145,9 +1145,9 @@ export function AdminEditor({
                       </div>
 
                       {/* Dynamic Variants Editor */}
-                      <div className="mt-4 rounded-xl border border-[#1F2A22] bg-[#121813] p-4">
+                      <div className="mt-4 rounded-xl border border-[#2B334A] bg-[#131826] p-4">
                         <div className="mb-3 flex items-center justify-between">
-                          <span className="text-xs font-semibold uppercase tracking-wider text-[#8A958C]">
+                          <span className="text-xs font-semibold uppercase tracking-wider text-[#A5ACC4]">
                             Phiên bản / Size / Tuỳ chọn ({prod.variants.length})
                           </span>
                           <button
@@ -1165,14 +1165,14 @@ export function AdminEditor({
                                 return { ...p, products };
                               })
                             }
-                            className="inline-flex items-center gap-1 rounded-full border border-[#1F2A22] bg-[#0A0D0B] px-3 py-1 text-[11px] font-semibold text-[#D4FF3A]"
+                            className="inline-flex items-center gap-1 rounded-full border border-[#2B334A] bg-[#0E121D] px-3 py-1 text-[11px] font-semibold text-[#E07A5F]"
                           >
                             <Plus className="h-3 w-3" /> Thêm phiên bản
                           </button>
                         </div>
 
                         {prod.variants.length === 0 ? (
-                          <p className="text-xs text-[#8A958C]">
+                          <p className="text-xs text-[#A5ACC4]">
                             Tuỳ chọn: thêm nhiều kích thước, màu sắc hoặc gói combo để khách chọn trước khi nhắn Messenger.
                           </p>
                         ) : (
@@ -1192,7 +1192,7 @@ export function AdminEditor({
                                     })
                                   }
                                   placeholder="Tên phiên bản (vd: Size M / Bản có LED)"
-                                  className="flex-1 rounded-lg border border-[#1F2A22] bg-[#0A0D0B] px-3 py-1.5 text-xs text-[#EDEFE8] outline-none focus:border-[#D4FF3A]/60"
+                                  className="flex-1 rounded-lg border border-[#2B334A] bg-[#0E121D] px-3 py-1.5 text-xs text-[#E6E8F0] outline-none focus:border-[#E07A5F]/60"
                                 />
                                 <input
                                   type="text"
@@ -1210,7 +1210,7 @@ export function AdminEditor({
                                     })
                                   }
                                   placeholder="Giá riêng (để trống = giá chung)"
-                                  className="w-2/5 rounded-lg border border-[#1F2A22] bg-[#0A0D0B] px-3 py-1.5 text-xs text-[#EDEFE8] outline-none focus:border-[#D4FF3A]/60"
+                                  className="w-2/5 rounded-lg border border-[#2B334A] bg-[#0E121D] px-3 py-1.5 text-xs text-[#E6E8F0] outline-none focus:border-[#E07A5F]/60"
                                 />
                                 <button
                                   type="button"
@@ -1227,7 +1227,7 @@ export function AdminEditor({
                                       return { ...p, products };
                                     })
                                   }
-                                  className="rounded-lg p-1.5 text-[#8A958C] hover:text-red-400"
+                                  className="rounded-lg p-1.5 text-[#A5ACC4] hover:text-red-400"
                                 >
                                   <Trash2 className="h-3.5 w-3.5" />
                                 </button>
@@ -1285,7 +1285,7 @@ export function AdminEditor({
                 {content.gallery.map((item, idx) => (
                   <div
                     key={item.id}
-                    className="overflow-hidden rounded-2xl border border-[#1F2A22] bg-[#0A0D0B]"
+                    className="overflow-hidden rounded-2xl border border-[#2B334A] bg-[#0E121D]"
                   >
                     <img
                       src={item.url}
@@ -1305,7 +1305,7 @@ export function AdminEditor({
                         }
                       />
                       <div className="flex items-center justify-between">
-                        <span className="truncate text-[10px] text-[#8A958C]">
+                        <span className="truncate text-[10px] text-[#A5ACC4]">
                           #{idx + 1}
                         </span>
                         <ListItemControls
@@ -1370,7 +1370,7 @@ export function AdminEditor({
                 {content.testimonials.map((t, idx) => (
                   <div
                     key={t.id}
-                    className="space-y-3 rounded-2xl border border-[#1F2A22] bg-[#0A0D0B] p-4"
+                    className="space-y-3 rounded-2xl border border-[#2B334A] bg-[#0E121D] p-4"
                   >
                     <div className="flex items-center justify-between">
                       <span className="text-sm font-bold">{t.name}</span>
@@ -1477,10 +1477,10 @@ export function AdminEditor({
                 {content.process.map((step, idx) => (
                   <div
                     key={idx}
-                    className="space-y-3 rounded-2xl border border-[#1F2A22] bg-[#0A0D0B] p-4"
+                    className="space-y-3 rounded-2xl border border-[#2B334A] bg-[#0E121D] p-4"
                   >
                     <div className="flex items-center justify-between">
-                      <span className="font-display text-sm uppercase text-[#FF6A2B]">
+                      <span className="font-display text-sm uppercase text-[#D8B49A]">
                         Bước 0{idx + 1}
                       </span>
                       <ListItemControls
@@ -1560,10 +1560,10 @@ export function AdminEditor({
                 {content.faq.map((item, idx) => (
                   <div
                     key={item.id}
-                    className="space-y-3 rounded-2xl border border-[#1F2A22] bg-[#0A0D0B] p-4"
+                    className="space-y-3 rounded-2xl border border-[#2B334A] bg-[#0E121D] p-4"
                   >
                     <div className="flex items-center justify-between">
-                      <span className="text-xs font-semibold text-[#8A958C]">
+                      <span className="text-xs font-semibold text-[#A5ACC4]">
                         FAQ #{idx + 1}
                       </span>
                       <ListItemControls
