@@ -5,6 +5,7 @@ import Link from "next/link";
 import {
   CheckCircle2,
   ExternalLink,
+  Factory,
   FolderKanban,
   HelpCircle,
   Image as ImageIcon,
@@ -74,9 +75,11 @@ function moveItem<T>(arr: T[], from: number, to: number): T[] {
 export function AdminEditor({
   initialContent,
   userEmail,
+  adminBasePath = "/studio-dt-portal",
 }: {
   initialContent: SiteContent;
   userEmail: string;
+  adminBasePath?: string;
 }) {
   const [content, setContent] = useState<SiteContent>(initialContent);
   const [tab, setTab] = useState<TabId>("settings");
@@ -132,9 +135,18 @@ export function AdminEditor({
             <span className="font-display text-lg uppercase tracking-wide text-[#E6E8F0]">
               {content.settings.brandName}
             </span>
-            <span className="hidden rounded-full border border-[#2B334A] bg-[#131826] px-2.5 py-0.5 text-[11px] font-medium text-[#A5ACC4] sm:inline-block">
-              Admin CMS
-            </span>
+            <div className="hidden items-center gap-1 rounded-full border border-[#2B334A] bg-[#131826] p-1 sm:flex">
+              <span className="rounded-full bg-[#E07A5F] px-3 py-1 text-[11px] font-semibold text-[#120A08]">
+                Landing CMS
+              </span>
+              <Link
+                href={`${adminBasePath}/orders`}
+                className="inline-flex items-center gap-1 rounded-full px-3 py-1 text-[11px] font-semibold text-[#A5ACC4] transition hover:text-[#E6E8F0]"
+              >
+                <Factory className="h-3 w-3" />
+                <span>Đơn sản xuất</span>
+              </Link>
+            </div>
             {dirty && (
               <span className="rounded-full bg-[#D8B49A]/15 px-2.5 py-0.5 text-[11px] font-semibold text-[#D8B49A]">
                 Chưa lưu

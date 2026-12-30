@@ -34,5 +34,11 @@ export default async function AdminPage() {
 
   const content = await getContent();
 
-  return <AdminEditor initialContent={content} userEmail={user.email ?? ""} />;
+  return (
+    <AdminEditor
+      initialContent={content}
+      userEmail={user.email ?? ""}
+      adminBasePath={adminBasePath}
+    />
+  );
 }
