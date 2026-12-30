@@ -23,6 +23,37 @@ async function requireAdmin() {
   return { supabase, user };
 }
 
+async function notifyAdminTelegram(
+  supabase: Awaited<ReturnType<typeof createClient>>,
+  payload: {
+    order_id: string;
+    event: "status_change" | "requirements_updated" | "note_added";
+    prev_status?: string;
+    note?: string;
+  }
+) {
+  try {
+    const {
+      data: { session },
+    } = await supabase.auth.getSession();
+    if (!session?.access_token) return;
+    await fetch(
+      `${process.env.NEXT_PUBLIC_SUPABASE_URL}/functions/v1/admin-notify-telegram`,
+      {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${session.access_token}`,
+          apikey: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(payload),
+      }
+    );
+  } catch {
+    // Không chặn thao tác lưu DB nếu thông báo phụ gặp sự cố mạng
+  }
+}
+
 export async function createOrderAction(input: {
   title: string;
   supplier_id: string;
@@ -83,7 +114,7 @@ export async function updateOrderStatusAction(
 
   const { data: current, error: getErr } = await auth.supabase
     .from("orders")
-    .select("note_count")
+    .select("status, note_count")
     .eq("id", orderId)
     .single();
   if (getErr || !current) {
@@ -112,6 +143,13 @@ export async function updateOrderStatusAction(
     sender_role: "admin",
     sender_id: auth.user.id,
     sender_name: auth.user.email ?? "Admin",
+  });
+
+  await notifyAdminTelegram(auth.supabase, {
+    order_id: orderId,
+    event: "status_change",
+    prev_status: current.status,
+    note: cleanNote,
   });
 
   return { ok: true, order: order as ProductionOrder };
@@ -170,6 +208,12 @@ export async function updateOrderRequirementsAction(
       sender_id: auth.user.id,
       sender_name: auth.user.email ?? "Admin",
     });
+
+    await notifyAdminTelegram(auth.supabase, {
+      order_id: orderId,
+      event: "requirements_updated",
+      note: payload.requirements.trim().slice(0, 300),
+    });
   }
 
   return { ok: true, order: order as ProductionOrder };
@@ -211,6 +255,13 @@ export async function addOrderNoteAction(
   if (error || !order) {
     return { ok: false, error: error?.message || "Lỗi cập nhật ghi chú." };
   }
+
+  await notifyAdminTelegram(auth.supabase, {
+    order_id: orderId,
+    event: "note_added",
+    note: clean,
+  });
+
   return { ok: true, order: order as ProductionOrder };
 }
 

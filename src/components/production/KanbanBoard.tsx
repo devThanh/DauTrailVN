@@ -318,6 +318,7 @@ export function KanbanBoard({
   onAdminAction,
 }: KanbanBoardProps) {
   const [orders, setOrders] = useState<ProductionOrder[]>(initialOrders);
+  const [realtimeLive, setRealtimeLive] = useState(false);
   const [activeDragId, setActiveDragId] = useState<string | null>(null);
   const [detailOrderId, setDetailOrderId] = useState<string | null>(
     initialOpenOrderId ?? null
@@ -326,46 +327,138 @@ export function KanbanBoard({
     order: ProductionOrder;
     target: "in_progress" | "pending_review" | "note_only";
   } | null>(null);
+  const [adminRevisionModal, setAdminRevisionModal] = useState<{
+    order: ProductionOrder;
+    note: string;
+    submitting: boolean;
+  } | null>(null);
   const [toast, setToast] = useState<{ type: "ok" | "err"; msg: string } | null>(
     null
   );
 
-  // Đồng bộ khi parent thêm/cập nhật đơn
+  // Đồng bộ khi parent thêm đơn mới (vd: vừa tạo đơn ở AdminProductionBoard)
   useEffect(() => {
     setOrders(initialOrders);
   }, [initialOrders]);
 
-  // Supabase Realtime để thẻ tự nhảy cột khi Admin hoặc NCC cập nhật
+  // Helper cập nhật state nội bộ + báo parent ngoài state updater (tránh React 19 snapback)
+  const commitOrders = (
+    updater: (prev: ProductionOrder[]) => ProductionOrder[]
+  ) => {
+    setOrders((prev) => {
+      const next = updater(prev);
+      queueMicrotask(() => onOrdersSync?.(next));
+      return next;
+    });
+  };
+
+  // Supabase Realtime chuẩn JWT (setAuth trước khi subscribe để vượt RLS) + tự đồng bộ khi quay lại tab
   useEffect(() => {
+    let active = true;
     const supabase = createClient();
-    const channel = supabase
-      .channel(`kanban-orders-${role}`)
-      .on(
-        "postgres_changes",
-        { event: "*", schema: "public", table: "orders" },
-        (payload) => {
-          setOrders((prev) => {
+    let channel: ReturnType<typeof supabase.channel> | null = null;
+    let pollTimer: number | null = null;
+
+    const fetchLatestOrders = async () => {
+      const { data, error } = await supabase
+        .from("orders")
+        .select("*")
+        .order("due_date", { ascending: true, nullsFirst: false })
+        .order("created_at", { ascending: false });
+      if (!active || error || !data) return;
+      commitOrders(() => data as ProductionOrder[]);
+    };
+
+    const startRealtime = async () => {
+      const {
+        data: { session },
+      } = await supabase.auth.getSession();
+
+      if (!active) return;
+      if (session?.access_token) {
+        await supabase.realtime.setAuth(session.access_token);
+      }
+
+      channel = supabase
+        .channel(`kanban-orders-${role}-${Date.now()}`)
+        .on(
+          "postgres_changes",
+          { event: "*", schema: "public", table: "orders" },
+          (payload) => {
+            if (!active) return;
             if (payload.eventType === "DELETE") {
               const deletedId = (payload.old as { id?: string })?.id;
-              const next = prev.filter((o) => o.id !== deletedId);
-              onOrdersSync?.(next);
-              return next;
+              if (deletedId) {
+                commitOrders((prev) => prev.filter((o) => o.id !== deletedId));
+              }
+              return;
             }
             const row = payload.new as ProductionOrder;
-            if (!row?.id) return prev;
-            const exists = prev.some((o) => o.id === row.id);
-            const next = exists
-              ? prev.map((o) => (o.id === row.id ? row : o))
-              : [row, ...prev];
-            onOrdersSync?.(next);
-            return next;
-          });
+            if (!row?.id) return;
+            commitOrders((prev) => {
+              const exists = prev.some((o) => o.id === row.id);
+              return exists
+                ? prev.map((o) => (o.id === row.id ? row : o))
+                : [row, ...prev];
+            });
+          }
+        )
+        .subscribe((status) => {
+          if (!active) return;
+          if (status === "SUBSCRIBED") {
+            isSubscribed = true;
+            setRealtimeLive(true);
+            if (pollTimer) {
+              window.clearInterval(pollTimer);
+              pollTimer = null;
+            }
+          } else if (
+            status === "CHANNEL_ERROR" ||
+            status === "TIMED_OUT" ||
+            status === "CLOSED"
+          ) {
+            isSubscribed = false;
+            setRealtimeLive(false);
+            if (!pollTimer) {
+              pollTimer = window.setInterval(fetchLatestOrders, 5000);
+            }
+          }
+        });
+    };
+
+    startRealtime();
+
+    const { data: authSub } = supabase.auth.onAuthStateChange(
+      (_event, session) => {
+        if (session?.access_token) {
+          supabase.realtime.setAuth(session.access_token);
         }
-      )
-      .subscribe();
+      }
+    );
+
+    const onFocusOrVisible = () => {
+      if (document.visibilityState === "visible") {
+        fetchLatestOrders();
+      }
+    };
+    window.addEventListener("focus", onFocusOrVisible);
+    document.addEventListener("visibilitychange", onFocusOrVisible);
+
+    let isSubscribed = false;
+    const fallbackTimeout = window.setTimeout(() => {
+      if (active && !isSubscribed && !pollTimer) {
+        pollTimer = window.setInterval(fetchLatestOrders, 5000);
+      }
+    }, 4000);
 
     return () => {
-      supabase.removeChannel(channel);
+      active = false;
+      window.clearTimeout(fallbackTimeout);
+      if (pollTimer) window.clearInterval(pollTimer);
+      window.removeEventListener("focus", onFocusOrVisible);
+      document.removeEventListener("visibilitychange", onFocusOrVisible);
+      authSub.subscription.unsubscribe();
+      if (channel) supabase.removeChannel(channel);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [role]);
@@ -414,11 +507,9 @@ export function KanbanBoard({
     : null;
 
   const replaceOrder = (updated: ProductionOrder) => {
-    setOrders((prev) => {
-      const next = prev.map((o) => (o.id === updated.id ? updated : o));
-      onOrdersSync?.(next);
-      return next;
-    });
+    commitOrders((prev) =>
+      prev.map((o) => (o.id === updated.id ? updated : o))
+    );
   };
 
   const handleDragStart = (event: DragStartEvent) => {
@@ -444,25 +535,71 @@ export function KanbanBoard({
       return;
     }
 
-    // Admin kéo thả tự do sang mọi cột (optimistic update + rollback nếu lỗi)
+    // Admin kéo vào cột "Cần sửa" → mở hộp nhập lý do nhanh để ghi lịch sử & gửi Telegram
     if (!onAdminAction) return;
+    if (targetStatus === "needs_revision") {
+      setAdminRevisionModal({ order, note: "", submitting: false });
+      return;
+    }
+
     const prevOrders = orders;
-    setOrders((curr) =>
+    commitOrders((curr) =>
       curr.map((o) => (o.id === orderId ? { ...o, status: targetStatus } : o))
     );
 
     const res = await onAdminAction.updateStatus(orderId, targetStatus);
     if (!res.ok) {
-      setOrders(prevOrders);
+      commitOrders(() => prevOrders);
       showToast("err", res.error || "Không thể chuyển trạng thái.");
       return;
     }
     if (res.order) replaceOrder(res.order);
-    showToast("ok", `Đã chuyển ${order.code} sang ${ORDER_COLUMNS.find((c) => c.id === targetStatus)?.label}.`);
+    showToast(
+      "ok",
+      `Đã chuyển ${order.code} sang ${ORDER_COLUMNS.find((c) => c.id === targetStatus)?.label} & báo Telegram.`
+    );
+  };
+
+  const confirmAdminRevision = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!adminRevisionModal || !onAdminAction) return;
+    const { order, note } = adminRevisionModal;
+    setAdminRevisionModal({ ...adminRevisionModal, submitting: true });
+
+    const res = await onAdminAction.updateStatus(
+      order.id,
+      "needs_revision",
+      note.trim() || "Admin yêu cầu chỉnh sửa."
+    );
+    if (!res.ok) {
+      setAdminRevisionModal({ ...adminRevisionModal, submitting: false });
+      showToast("err", res.error || "Không thể chuyển sang Cần sửa.");
+      return;
+    }
+    if (res.order) replaceOrder(res.order);
+    setAdminRevisionModal(null);
+    showToast("ok", `Đã chuyển ${order.code} sang Cần sửa & gửi thông báo Telegram!`);
   };
 
   return (
     <>
+      <div className="mb-2.5 flex items-center justify-end">
+        <span
+          className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 font-mono text-[10px] ${
+            realtimeLive
+              ? "border-[#6EE7B7]/35 bg-[#6EE7B7]/10 text-[#6EE7B7]"
+              : "border-[#2B334A] bg-[#131826] text-[#A5ACC4]"
+          }`}
+        >
+          <span
+            className={`h-1.5 w-1.5 rounded-full ${
+              realtimeLive ? "bg-[#6EE7B7]" : "bg-[#FCD34D]"
+            }`}
+          />
+          {realtimeLive ? "Realtime trực tiếp" : "Đang đồng bộ tự động"}
+        </span>
+      </div>
+
       <DndContext
         sensors={sensors}
         collisionDetection={closestCorners}
@@ -514,11 +651,7 @@ export function KanbanBoard({
           onClose={() => setDetailOrderId(null)}
           onOrderChanged={replaceOrder}
           onOrderDeleted={(id) =>
-            setOrders((prev) => {
-              const next = prev.filter((o) => o.id !== id);
-              onOrdersSync?.(next);
-              return next;
-            })
+            commitOrders((prev) => prev.filter((o) => o.id !== id))
           }
           onOpenSupplierUpdate={(o, target) => {
             setDetailOrderId(null);
@@ -545,6 +678,63 @@ export function KanbanBoard({
             );
           }}
         />
+      )}
+
+      {adminRevisionModal && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm"
+          onClick={() => !adminRevisionModal.submitting && setAdminRevisionModal(null)}
+          role="dialog"
+          aria-modal="true"
+        >
+          <form
+            onSubmit={confirmAdminRevision}
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-md rounded-xl border border-[#E07A5F]/50 bg-[#131826] p-5 text-[#E6E8F0] shadow-2xl"
+          >
+            <div className="font-mono text-xs font-semibold uppercase text-[#D8B49A]">
+              {adminRevisionModal.order.code} → Cần sửa
+            </div>
+            <h3 className="mt-1 text-base font-bold">
+              Ghi chú yêu cầu chỉnh sửa
+            </h3>
+            <p className="mt-1 text-xs text-[#A5ACC4]">
+              Nội dung này sẽ được lưu vào lịch sử đơn và gửi thẳng vào nhóm Telegram.
+            </p>
+            <textarea
+              rows={3}
+              autoFocus
+              value={adminRevisionModal.note}
+              onChange={(e) =>
+                setAdminRevisionModal({
+                  ...adminRevisionModal,
+                  note: e.target.value,
+                })
+              }
+              placeholder="Ví dụ: Sơn lại đường chạy cam đậm hơn, khắc thiếu chữ trên bảng đồng..."
+              className="mt-3 w-full rounded-md border border-[#2B334A] bg-[#0B0E17] px-3 py-2 text-sm text-[#E6E8F0] outline-none focus:border-[#E07A5F]"
+            />
+            <div className="mt-4 flex justify-end gap-2">
+              <button
+                type="button"
+                disabled={adminRevisionModal.submitting}
+                onClick={() => setAdminRevisionModal(null)}
+                className="rounded-full border border-[#2B334A] px-4 py-2 text-xs font-semibold text-[#A5ACC4]"
+              >
+                Huỷ
+              </button>
+              <button
+                type="submit"
+                disabled={adminRevisionModal.submitting}
+                className="btn-volt rounded-full px-5 py-2 text-xs font-semibold disabled:opacity-60"
+              >
+                {adminRevisionModal.submitting
+                  ? "Đang gửi..."
+                  : "Chuyển Cần sửa & Báo Telegram"}
+              </button>
+            </div>
+          </form>
+        </div>
       )}
 
       {toast && (

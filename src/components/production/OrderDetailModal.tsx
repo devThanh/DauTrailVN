@@ -143,6 +143,40 @@ export function OrderDetailModal({
     setEditDue(order.due_date ?? "");
     setEditSupplierId(order.supplier_id);
     loadHistory();
+
+    let active = true;
+    const supabase = createClient();
+    let ch: ReturnType<typeof supabase.channel> | null = null;
+
+    (async () => {
+      const {
+        data: { session },
+      } = await supabase.auth.getSession();
+      if (!active) return;
+      if (session?.access_token) {
+        await supabase.realtime.setAuth(session.access_token);
+      }
+      ch = supabase
+        .channel(`order-updates-${order.id}-${Date.now()}`)
+        .on(
+          "postgres_changes",
+          {
+            event: "INSERT",
+            schema: "public",
+            table: "order_updates",
+            filter: `order_id=eq.${order.id}`,
+          },
+          () => {
+            if (active) loadHistory();
+          }
+        )
+        .subscribe();
+    })();
+
+    return () => {
+      active = false;
+      if (ch) supabase.removeChannel(ch);
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [order.id, order.updated_at]);
 
