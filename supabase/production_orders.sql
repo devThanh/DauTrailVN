@@ -112,9 +112,12 @@ create table if not exists public.update_photos (
 create index if not exists idx_update_photos_update_id on public.update_photos (update_id);
 create index if not exists idx_update_photos_order_created on public.update_photos (order_id, created_at desc);
 
--- 6. Thu hồi toàn bộ quyền anon; chỉ cấp cho authenticated (RLS siết chi tiết theo vai trò)
+-- 6. Thu hồi toàn bộ quyền anon; cấp cho authenticated (RLS siết theo vai trò) và service_role (Edge Functions)
 revoke all on public.production_settings, public.suppliers, public.orders, public.order_updates, public.update_photos from anon;
 grant select, insert, update, delete on public.production_settings, public.suppliers, public.orders, public.order_updates, public.update_photos to authenticated;
+grant all on public.production_settings, public.suppliers, public.orders, public.order_updates, public.update_photos to service_role;
+grant execute on function public.is_dautrail_admin() to authenticated, service_role;
+grant execute on function public.is_active_supplier_for(uuid) to authenticated, service_role;
 
 alter table public.production_settings enable row level security;
 alter table public.suppliers enable row level security;

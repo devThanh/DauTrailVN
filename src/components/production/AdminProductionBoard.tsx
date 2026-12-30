@@ -31,7 +31,6 @@ import {
   updateProductionSettingsAction,
 } from "@/app/admin/orders/actions";
 import {
-  generateOrderCode,
   hasUnconfirmedRequirements,
   isOrderOverdue,
   type ProductionOrder,
@@ -63,9 +62,8 @@ export function AdminProductionBoard({
   const [settings, setSettings] = useState<ProductionSettings>(initialSettings);
   const [supplierFilter, setSupplierFilter] = useState<string>("all");
 
-  // Modal tạo đơn mới
+  // Modal tạo đơn mới (mã đơn do Backend Postgres tự sinh)
   const [showCreateOrder, setShowCreateOrder] = useState(false);
-  const [newCode, setNewCode] = useState(() => generateOrderCode());
   const [newTitle, setNewTitle] = useState("");
   const [newSupplierId, setNewSupplierId] = useState(
     initialSuppliers.find((s) => s.is_active)?.id ?? ""
@@ -109,7 +107,6 @@ export function AdminProductionBoard({
     e.preventDefault();
     setCreatingOrder(true);
     const res = await createOrderAction({
-      code: newCode,
       title: newTitle,
       supplier_id: newSupplierId,
       requirements: newReqs,
@@ -122,7 +119,6 @@ export function AdminProductionBoard({
     }
     setOrders((prev) => [res.order!, ...prev]);
     setShowCreateOrder(false);
-    setNewCode(generateOrderCode());
     setNewTitle("");
     setNewReqs("");
     setNewDueDate("");
@@ -265,7 +261,6 @@ export function AdminProductionBoard({
             <button
               type="button"
               onClick={() => {
-                setNewCode(generateOrderCode());
                 if (!newSupplierId && suppliers.length > 0) {
                   setNewSupplierId(
                     suppliers.find((s) => s.is_active)?.id ?? suppliers[0].id
@@ -705,30 +700,9 @@ export function AdminProductionBoard({
             </div>
 
             <form onSubmit={handleCreateOrder} className="mt-4 space-y-4">
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                <label className="block">
-                  <span className="mb-1 block font-mono text-[11px] uppercase text-[#A5ACC4]">
-                    Mã đơn
-                  </span>
-                  <input
-                    type="text"
-                    required
-                    value={newCode}
-                    onChange={(e) => setNewCode(e.target.value)}
-                    className="w-full rounded-md border border-[#2B334A] bg-[#0B0E17] px-3 py-2 font-mono text-sm uppercase text-[#E6E8F0] outline-none focus:border-[#E07A5F]"
-                  />
-                </label>
-                <label className="block">
-                  <span className="mb-1 block font-mono text-[11px] uppercase text-[#A5ACC4]">
-                    Hạn hoàn thành
-                  </span>
-                  <input
-                    type="date"
-                    value={newDueDate}
-                    onChange={(e) => setNewDueDate(e.target.value)}
-                    className="w-full rounded-md border border-[#2B334A] bg-[#0B0E17] px-3 py-2 text-sm text-[#E6E8F0] outline-none focus:border-[#E07A5F]"
-                  />
-                </label>
+              <div className="rounded-md border border-[#2B334A] bg-[#0B0E17] px-3 py-2 font-mono text-[11px] text-[#A5ACC4]">
+                Mã đơn sẽ được hệ thống tự động cấp tuần tự (dạng{" "}
+                <span className="text-[#D8B49A]">DT-YYMM-001</span>).
               </div>
 
               <label className="block">
@@ -745,26 +719,40 @@ export function AdminProductionBoard({
                 />
               </label>
 
-              <label className="block">
-                <span className="mb-1 block font-mono text-[11px] uppercase text-[#A5ACC4]">
-                  Giao cho nhà cung cấp
-                </span>
-                <select
-                  required
-                  value={newSupplierId}
-                  onChange={(e) => setNewSupplierId(e.target.value)}
-                  className="w-full rounded-md border border-[#2B334A] bg-[#0B0E17] px-3 py-2 text-sm text-[#E6E8F0] outline-none focus:border-[#E07A5F]"
-                >
-                  <option value="">-- Chọn nhà cung cấp --</option>
-                  {suppliers
-                    .filter((s) => s.is_active)
-                    .map((s) => (
-                      <option key={s.id} value={s.id}>
-                        {s.name}
-                      </option>
-                    ))}
-                </select>
-              </label>
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <label className="block">
+                  <span className="mb-1 block font-mono text-[11px] uppercase text-[#A5ACC4]">
+                    Giao cho nhà cung cấp
+                  </span>
+                  <select
+                    required
+                    value={newSupplierId}
+                    onChange={(e) => setNewSupplierId(e.target.value)}
+                    className="w-full rounded-md border border-[#2B334A] bg-[#0B0E17] px-3 py-2 text-sm text-[#E6E8F0] outline-none focus:border-[#E07A5F]"
+                  >
+                    <option value="">-- Chọn nhà cung cấp --</option>
+                    {suppliers
+                      .filter((s) => s.is_active)
+                      .map((s) => (
+                        <option key={s.id} value={s.id}>
+                          {s.name}
+                        </option>
+                      ))}
+                  </select>
+                </label>
+
+                <label className="block">
+                  <span className="mb-1 block font-mono text-[11px] uppercase text-[#A5ACC4]">
+                    Hạn hoàn thành
+                  </span>
+                  <input
+                    type="date"
+                    value={newDueDate}
+                    onChange={(e) => setNewDueDate(e.target.value)}
+                    className="w-full rounded-md border border-[#2B334A] bg-[#0B0E17] px-3 py-2 text-sm text-[#E6E8F0] outline-none focus:border-[#E07A5F]"
+                  />
+                </label>
+              </div>
 
               <label className="block">
                 <span className="mb-1 block font-mono text-[11px] uppercase text-[#A5ACC4]">

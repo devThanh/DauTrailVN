@@ -80,10 +80,16 @@ Deno.serve(async (req: Request) => {
       .eq("user_id", user.id)
       .maybeSingle();
 
-    if (supErr || !supplier) {
+    if (supErr) {
+      return json(500, {
+        ok: false,
+        error: `Lỗi kiểm tra nhà cung cấp: ${supErr.message}`,
+      });
+    }
+    if (!supplier) {
       return json(403, {
         ok: false,
-        error: "Tài khoản này không phải nhà cung cấp.",
+        error: `Tài khoản đang đăng nhập (${user.email ?? "unknown"}) không phải nhà cung cấp. Nếu bạn đang mở chung trình duyệt với Admin, hãy mở /ncc ở cửa sổ Ẩn danh (Incognito).`,
       });
     }
     if (!supplier.is_active) {
@@ -143,7 +149,7 @@ Deno.serve(async (req: Request) => {
     // 4. Kiểm tra cài đặt require_photo và luật chuyển trạng thái
     const { data: settingsRow } = await supabaseAdmin
       .from("production_settings")
-      .select("require_photo")
+      .select("require_photo, telegram_chat_id")
       .eq("id", 1)
       .maybeSingle();
     const requirePhoto = settingsRow?.require_photo ?? true;
@@ -190,13 +196,20 @@ Deno.serve(async (req: Request) => {
 
     // 5. Gửi sang nhóm Telegram (nếu lỗi → dừng ngay, không ghi DB)
     const botToken = (Deno.env.get("TELEGRAM_BOT_TOKEN") ?? "").trim();
-    const chatId = (Deno.env.get("TELEGRAM_CHAT_ID") ?? "").trim();
+    const chatId = (
+      settingsRow?.telegram_chat_id ||
+      Deno.env.get("TELEGRAM_CHAT_ID") ||
+      ""
+    ).trim();
     const adminAppUrl = (Deno.env.get("ADMIN_APP_URL") ?? "")
       .trim()
       .replace(/\/+$/, "");
-    const adminPath = (Deno.env.get("ADMIN_PATH") ?? "/studio-dt-portal")
+    const rawAdminPath = (Deno.env.get("ADMIN_PATH") ?? "/studio-dt-portal")
       .trim()
       .replace(/\/+$/, "");
+    const adminPath = rawAdminPath.startsWith("/")
+      ? rawAdminPath
+      : `/${rawAdminPath}`;
 
     const captionLines: string[] = [
       `📦 <b>${escapeHtml(order.code)}</b> — ${escapeHtml(order.title)}`,
@@ -223,7 +236,7 @@ Deno.serve(async (req: Request) => {
       captionLines.push(`📝 Ghi chú: ${escapeHtml(note)}`);
     }
 
-    if (adminAppUrl) {
+    if (/^https?:\/\//i.test(adminAppUrl)) {
       const orderUrl = `${adminAppUrl}${adminPath}/orders?order=${encodeURIComponent(
         order.id
       )}`;
@@ -265,7 +278,7 @@ Deno.serve(async (req: Request) => {
             ok: false,
             error: `Gửi ảnh sang Telegram thất bại (${
               tgJson?.description || tgRes.status
-            }). Vui lòng bấm thử gửi lại.`,
+            } | chat_id=${chatId}). Vui lòng kiểm tra TELEGRAM_CHAT_ID rồi bấm thử gửi lại.`,
           });
         }
         const msg = tgJson.result as TelegramMessage;

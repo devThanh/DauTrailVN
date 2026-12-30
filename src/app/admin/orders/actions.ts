@@ -24,7 +24,6 @@ async function requireAdmin() {
 }
 
 export async function createOrderAction(input: {
-  code: string;
   title: string;
   supplier_id: string;
   requirements: string;
@@ -33,19 +32,17 @@ export async function createOrderAction(input: {
   const auth = await requireAdmin();
   if ("error" in auth) return { ok: false, error: auth.error };
 
-  const code = input.code.trim().toUpperCase();
   const title = input.title.trim();
-  if (!code || !title || !input.supplier_id) {
+  if (!title || !input.supplier_id) {
     return {
       ok: false,
-      error: "Vui lòng nhập mã đơn, tên đơn và chọn nhà cung cấp.",
+      error: "Vui lòng nhập tên đơn và chọn nhà cung cấp.",
     };
   }
 
   const { data: order, error } = await auth.supabase
     .from("orders")
     .insert({
-      code,
       title,
       supplier_id: input.supplier_id,
       requirements: input.requirements.trim(),
@@ -60,10 +57,7 @@ export async function createOrderAction(input: {
   if (error || !order) {
     return {
       ok: false,
-      error:
-        error?.code === "23505"
-          ? `Mã đơn ${code} đã tồn tại.`
-          : error?.message || "Không tạo được đơn.",
+      error: error?.message || "Không tạo được đơn.",
     };
   }
 
